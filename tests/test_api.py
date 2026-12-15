@@ -17,6 +17,7 @@ def _client_with_fresh_repo() -> TestClient:
 def test_health():
     c = _client_with_fresh_repo()
     assert c.get("/health").json() == {"status": "ok"}
+    assert c.get("/").json()["docs"] == "/docs"
 
 
 def test_version():

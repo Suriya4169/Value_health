@@ -27,6 +27,18 @@ app = FastAPI(
 app.include_router(router)
 
 
+@app.get("/", tags=["service"])
+def root() -> dict[str, str]:
+    return {
+        "service": "Expense Claim Checker",
+        "docs": "/docs",
+        "health": "/health",
+        "ready": "/ready",
+        "version": "/version",
+        "dashboard": "http://localhost:8501",
+    }
+
+
 @app.get("/health", tags=["service"])
 def health() -> dict[str, str]:
     """Liveness: the process is up."""

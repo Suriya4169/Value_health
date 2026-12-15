@@ -18,7 +18,8 @@ Repo: `https://github.com/Suriya4169/dummy_health` (`main`)
 - [x] Enabled sealed-set integrity test (`tests/test_sealed_integrity.py`) and enforced LF line endings via `.gitattributes`
 - [x] Built boundary-test generator (`scripts/generate_boundary_claims.py`, 38 `under`/`at`/`over` claims for `R01`–`R11`)
 - [x] Scaled synthetic claims generator (`scripts/generate_claims.py`, 2,000 claims in `data/generated/`, 45 fake vendors/category, 4 layouts/category, Indian formats, ~15% OCR noise, `by_construction` labels)
-- [x] Built dataset validator (`scripts/validate_dataset.py`, `make data-check`) — verified class balance (`40.5% / 32.6% / 26.9%`), 0 leakage vs `data/test_sealed/`, and exported 300-claim (15%) human review sample (`data/generated/human_review_sample.csv`)
+- [x] Built data
+set validator (`scripts/validate_dataset.py`, `make data-check`) — verified class balance (`40.5% / 32.6% / 26.9%`), 0 leakage vs `data/test_sealed/`, and exported 300-claim (15%) human review sample (`data/generated/human_review_sample.csv`)
 
 ### Phase 4 — Rules, Retriever & Decision Engine
 - [x] Implemented pure deterministic rules `R01`–`R11` (`src/claimchecker/policy/rules.py`)
@@ -57,8 +58,11 @@ Repo: `https://github.com/Suriya4169/dummy_health` (`main`)
 
 ## Remaining Manual / Runtime Steps
 
-### Live PostgreSQL & Query Plans (when Docker Desktop daemon is ready)
-- [ ] Copy `.env.example` to `.env`, run `docker compose up -d db`, `python scripts/load_db.py`, `python scripts/capture_explain.py`, and `pytest -q` with `DATABASE_URL` set
+### Live PostgreSQL & Query Plans (Verified on Docker `postgres:16`)
+- [x] Copied `.env.example` to `.env` (gitignored) and started `postgres:16` via `docker compose up -d db --wait`
+- [x] Loaded 50,000 history rows via `scripts/load_db.py` (`COPY`)
+- [x] Captured `db/explain/before_*.txt` and `after_*.txt` via `scripts/capture_explain.py`
+- [x] Ran `pytest -q` with live `DATABASE_URL`: **24 passed, 0 skipped**
 
 ### Human Review, GitHub UI & Kickoff
 - [ ] Hand-verify a sample of `data/generated/human_review_sample.csv`
