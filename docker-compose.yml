@@ -10,11 +10,12 @@ services:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
       interval: 5s
       retries: 10
-  # STRETCH (M3): uncomment once Dockerfile works
-  # api:
-  #   build: .
-  #   env_file: .env
-  #   depends_on: { db: { condition: service_healthy } }
-  #   ports: ["8000:8000"]
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-claims}:${POSTGRES_PASSWORD:-claims}@db:5432/${POSTGRES_DB:-claims}
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["8000:8000"]
 volumes:
   pgdata:
