@@ -7,6 +7,7 @@ import re
 from typing import Tuple
 
 import httpx
+from pydantic import ValidationError
 
 from claimchecker.extract.extractor import extract_bill
 from claimchecker.schemas import ExtractedBill
@@ -65,11 +66,19 @@ def extract_bill_with_llm_fallback(text: str) -> Tuple[ExtractedBill, bool]:
         resp.raise_for_status()
         content = resp.json()["choices"][0]["message"]["content"]
         data = json.loads(_strip_json_fences(content))
-        updates = {
-            k: v
-            for k, v in data.items()
-            if k in ExtractedBill.model_fields and getattr(base, k) is None and v is not None
-        }
+        updates = {}
+        for key, value in data.items():
+            if (
+                key not in ExtractedBill.model_fields
+                or getattr(base, key) is not None
+                or value is None
+            ):
+                continue
+            try:
+                validated = ExtractedBill.model_validate({key: value})
+            except ValidationError:
+                continue
+            updates[key] = getattr(validated, key)
         if updates:
             merged = base.model_copy(update=updates)
             merged.extraction_notes.append("Filled missing fields via LLM fallback")
