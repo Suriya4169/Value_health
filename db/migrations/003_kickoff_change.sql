@@ -1,0 +1,1 @@
+-- KICKOFF DATA-LAYER CHANGE (M1): e.g. ALTER TABLE claims ADD COLUMN ...; add index only if a query needs it. Keep it additive.

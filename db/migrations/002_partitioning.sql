@@ -1,0 +1,1 @@
+-- STRETCH (M1): declarative RANGE partition by month on claim_history; show partition pruning in db/explain/

@@ -1,0 +1,16 @@
+# Replace with real GitHub handles. Owner must review PRs touching their area.
+/db/                          @MEMBER1
+/scripts/generate_history.py  @MEMBER1
+/src/claimchecker/db/         @MEMBER1
+/data/                        @MEMBER2
+/scripts/generate_claims.py   @MEMBER2
+/scripts/split_testset.py     @MEMBER2
+/src/claimchecker/extract/    @MEMBER2
+/src/claimchecker/eval/       @MEMBER2
+/policy/                      @MEMBER3
+/src/claimchecker/policy/     @MEMBER3
+/src/claimchecker/decide/     @MEMBER3
+/src/claimchecker/api/        @MEMBER3
+/Dockerfile                   @MEMBER3
+/.github/                     @MEMBER3
+/src/claimchecker/schemas.py  @MEMBER1 @MEMBER2 @MEMBER3

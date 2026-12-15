@@ -1,0 +1,12 @@
+# Pinned. Verify `pip install -r requirements.txt` on a fresh venv before freeze.
+fastapi==0.115.6
+uvicorn==0.32.1
+pydantic==2.10.3
+psycopg[binary]==3.2.3
+python-dotenv==1.0.1
+httpx==0.28.1
+faker==33.1.0
+pdfplumber==0.11.4
+reportlab==4.2.5
+pytest==8.3.4
+ruff==0.8.3
