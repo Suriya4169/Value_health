@@ -55,6 +55,16 @@ class ClaimDecisionResponse(BaseModel):
     retrieved_rules: list[str]
 
 
+@app.get("/")
+def root() -> dict[str, str]:
+    return {
+        "service": "Expense Claim Checker",
+        "docs": "/docs",
+        "health": "/health",
+        "version": "/version",
+    }
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
