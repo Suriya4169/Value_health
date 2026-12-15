@@ -1,0 +1,4 @@
+data/test_sealed/** text eol=lf
+data/dev/** text eol=lf
+*.csv text eol=lf
+*.jsonl text eol=lf

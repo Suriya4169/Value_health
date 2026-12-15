@@ -73,16 +73,20 @@ def main() -> None:
     test_claims_path = SEALED_DIR / "claims_test.jsonl"
     test_labels_path = SEALED_DIR / "labels_test.csv"
 
-    dev_claims_path.write_text(
-        "\n".join(json.dumps(claims[c]) for c in dev_ids) + "\n", encoding="utf-8"
+    dev_claims_path.write_bytes(
+        ("\n".join(json.dumps(claims[c]) for c in dev_ids) + "\n").encode("utf-8")
     )
-    test_claims_path.write_text(
-        "\n".join(json.dumps(claims[c]) for c in test_ids_sorted) + "\n", encoding="utf-8"
+    test_claims_path.write_bytes(
+        ("\n".join(json.dumps(claims[c]) for c in test_ids_sorted) + "\n").encode("utf-8")
     )
 
     for path, ids in ((dev_labels_path, dev_ids), (test_labels_path, test_ids_sorted)):
         with path.open("w", newline="", encoding="utf-8") as f:
-            w = csv.DictWriter(f, fieldnames=["claim_id", "expected_decision", "expected_rule"])
+            w = csv.DictWriter(
+                f,
+                fieldnames=["claim_id", "expected_decision", "expected_rule"],
+                lineterminator="\n",
+            )
             w.writeheader()
             for cid in ids:
                 w.writerow(labels[cid])
