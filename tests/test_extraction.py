@@ -83,3 +83,60 @@ def test_alcohol_and_airport_cab_detection():
         "Total: Rs 350.00\n"
     )
     assert alcohol.has_restricted_items is True
+
+
+def test_dinner_not_classified_as_hotel():
+    bill = extract_bill(
+        "Vendor: Annapoorna Restaurant\n"
+        "Item: Dinner\n"
+        "Total: Rs 500.00\n"
+    )
+    assert bill.category == Category.meal
+
+
+def test_hotel_vendor_with_explicit_meal_category():
+    bill = extract_bill(
+        "Vendor: Hotel Annapoorna\n"
+        "Category: Meals\n"
+        "Item: Lunch\n"
+        "Total: Rs 450.00\n"
+    )
+    assert bill.category == Category.meal
+
+
+def test_plural_meals_category():
+    bill = extract_bill(
+        "Vendor: Annapoorna Restaurant\n"
+        "Category: Meals\n"
+        "Item: Dinner\n"
+        "Total: Rs 500.00\n"
+    )
+    assert bill.category == Category.meal
+
+
+def test_hotel_accommodation_category():
+    bill = extract_bill(
+        "Vendor: Grand Residency\n"
+        "Nights: 2\n"
+        "Room Charges: Rs 6000.00\n"
+        "Total: Rs 6000.00\n"
+    )
+    assert bill.category == Category.hotel
+
+
+def test_taxi_category():
+    bill = extract_bill(
+        "Vendor: Ola Taxi\n"
+        "Pickup: 10:30\n"
+        "Total: Rs 350.00\n"
+    )
+    assert bill.category == Category.cab
+
+
+def test_train_category():
+    bill = extract_bill(
+        "Vendor: IRCTC\n"
+        "Class: 3AC\n"
+        "Total: Rs 1200.00\n"
+    )
+    assert bill.category == Category.train

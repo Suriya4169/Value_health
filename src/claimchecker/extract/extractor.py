@@ -73,22 +73,61 @@ def _parse_decimal(raw: str) -> Optional[Decimal]:
         return None
 
 
+
 def _infer_category(text: str) -> Optional[Category]:
+    aliases = {
+        "meal": Category.meal,
+        "meals": Category.meal,
+        "food": Category.meal,
+        "restaurant": Category.meal,
+        "hotel": Category.hotel,
+        "hotels": Category.hotel,
+        "accommodation": Category.hotel,
+        "cab": Category.cab,
+        "cabs": Category.cab,
+        "taxi": Category.cab,
+        "train": Category.train,
+        "trains": Category.train,
+        "railway": Category.train,
+    }
+
+    # Prioritize explicitly provided categories.
     m = _CATEGORY_LABEL_RE.search(text)
     if m:
         val = m.group(1).strip().lower()
-        for cat in Category:
-            if val == cat.value:
-                return cat
+        if val in aliases:
+            return aliases[val]
+
     low = text.lower()
-    if any(k in low for k in ("irctc", "train", "pnr", "sleeper", "3ac", "2ac", "1ac")):
+
+    # Match complete words rather than substrings.
+    def matches(keywords):
+        return any(
+            re.search(r"\b" + re.escape(k) + r"\b", low)
+            for k in keywords
+        )
+
+    if matches(("irctc", "train", "pnr", "sleeper",
+                "3ac", "2ac", "1ac")):
         return Category.train
-    if any(k in low for k in ("hotel", "nights", "check-in", "residency", "suites", "inn")):
+
+    if matches(("nights", "night", "check-in",
+                "room charges", "check-out")):
         return Category.hotel
-    if any(k in low for k in ("cab", "taxi", "ride", "pickup", "drop", "uber", "ola")):
+
+    if matches(("cab", "taxi", "ride", "pickup",
+                "drop", "uber", "ola")):
         return Category.cab
-    if any(k in low for k in ("meal", "restaurant", "cafe", "tiffin", "lunch", "dinner", "food")):
+
+    if matches(("meal", "meals", "restaurant", "cafe",
+                "tiffin", "lunch", "dinner",
+                "breakfast", "food")):
         return Category.meal
+
+    if matches(("hotel", "hotels", "residency",
+                "suites", "inn")):
+        return Category.hotel
+
     return None
 
 
