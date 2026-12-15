@@ -2,6 +2,10 @@
 
 All numbers below were produced by running `python -m claimchecker.eval.run_eval` (with `PYTHONPATH=src`) against the frozen dev (`n=81`) and sealed test (`n=39`) splits generated with `SEED=42`.
 
+## Reproduce
+
+From the repository root, run `make eval`. This evaluates the frozen dev and sealed test splits and rewrites `predictions/test_predictions.csv` with the sealed-test predictions. The majority baseline is selected from the dev labels and used for both splits; the amount-threshold baseline uses the fixed `$4,000` cutoff.
+
 ## Accuracy Summary
 
 | Model / System | Dev Decision Acc (`n=81`) | Sealed Test Decision Acc (`n=39`) | Sealed Test Rule-ID Acc (`n=39`) |
