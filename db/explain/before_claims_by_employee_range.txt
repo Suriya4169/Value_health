@@ -1,0 +1,18 @@
+Sort  (cost=39.60..39.60 rows=1 width=92) (actual time=0.038..0.040 rows=0 loops=1)
+  Sort Key: c.submitted_on DESC, c.claim_id DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=6
+  ->  Nested Loop Left Join  (cost=16.99..39.59 rows=1 width=92) (actual time=0.015..0.016 rows=0 loops=1)
+        ->  Hash Right Join  (cost=16.84..31.39 rows=1 width=60) (actual time=0.014..0.015 rows=0 loops=1)
+              Hash Cond: (b.claim_id = c.claim_id)
+              ->  Seq Scan on bills b  (cost=0.00..13.60 rows=360 width=24) (never executed)
+              ->  Hash  (cost=16.83..16.83 rows=1 width=44) (actual time=0.008..0.008 rows=0 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                    ->  Seq Scan on claims c  (cost=0.00..16.83 rows=1 width=44) (actual time=0.007..0.007 rows=0 loops=1)
+                          Filter: ((submitted_on >= '2025-01-01'::date) AND (submitted_on <= '2025-12-31'::date) AND (employee_id = 'E001'::text))
+        ->  Index Scan using decisions_pkey on decisions d  (cost=0.15..8.17 rows=1 width=40) (never executed)
+              Index Cond: (claim_id = c.claim_id)
+Planning:
+  Buffers: shared hit=42 read=1
+Planning Time: 0.913 ms
+Execution Time: 0.104 ms

@@ -1,0 +1,18 @@
+GroupAggregate  (cost=4.31..21.88 rows=1 width=68) (actual time=0.004..0.006 rows=0 loops=1)
+  Buffers: shared hit=2
+  ->  Nested Loop  (cost=4.31..21.86 rows=1 width=52) (actual time=0.004..0.004 rows=0 loops=1)
+        Buffers: shared hit=2
+        ->  Bitmap Heap Scan on claims c  (cost=4.16..9.50 rows=2 width=40) (actual time=0.003..0.004 rows=0 loops=1)
+              Recheck Cond: (employee_id = 'E001'::text)
+              Buffers: shared hit=2
+              ->  Bitmap Index Scan on idx_claims_emp_submitted  (cost=0.00..4.16 rows=2 width=0) (actual time=0.002..0.002 rows=0 loops=1)
+                    Index Cond: (employee_id = 'E001'::text)
+                    Buffers: shared hit=2
+        ->  Index Only Scan using idx_bills_claim_date_cat on bills b  (cost=0.15..6.17 rows=1 width=28) (never executed)
+              Index Cond: ((claim_id = c.claim_id) AND (bill_date = '2025-11-10'::date))
+              Filter: (category = 'meal'::text)
+              Heap Fetches: 0
+Planning:
+  Buffers: shared hit=53 read=2
+Planning Time: 0.374 ms
+Execution Time: 0.034 ms

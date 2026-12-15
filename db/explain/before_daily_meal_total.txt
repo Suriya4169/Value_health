@@ -1,0 +1,18 @@
+GroupAggregate  (cost=7.00..25.72 rows=1 width=68) (actual time=0.006..0.007 rows=0 loops=1)
+  Buffers: shared hit=1
+  ->  Nested Loop  (cost=7.00..25.71 rows=1 width=52) (actual time=0.005..0.006 rows=0 loops=1)
+        Buffers: shared hit=1
+        ->  Bitmap Heap Scan on bills b  (cost=6.85..12.19 rows=1 width=28) (actual time=0.005..0.005 rows=0 loops=1)
+              Recheck Cond: (bill_date = '2025-11-10'::date)
+              Filter: (category = 'meal'::text)
+              Buffers: shared hit=1
+              ->  Bitmap Index Scan on uq_bill_dup  (cost=0.00..6.85 rows=2 width=0) (actual time=0.003..0.003 rows=0 loops=1)
+                    Index Cond: (bill_date = '2025-11-10'::date)
+                    Buffers: shared hit=1
+        ->  Index Scan using claims_pkey on claims c  (cost=0.15..8.17 rows=1 width=40) (never executed)
+              Index Cond: (claim_id = b.claim_id)
+              Filter: (employee_id = 'E001'::text)
+Planning:
+  Buffers: shared hit=250 read=16 dirtied=1
+Planning Time: 3.591 ms
+Execution Time: 0.154 ms

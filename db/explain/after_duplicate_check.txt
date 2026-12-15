@@ -1,0 +1,16 @@
+Limit  (cost=0.15..8.40 rows=1 width=32) (actual time=0.048..0.049 rows=1 loops=1)
+  Buffers: shared hit=3 read=3
+  ->  Append  (cost=0.15..16.64 rows=2 width=32) (actual time=0.047..0.048 rows=1 loops=1)
+        Buffers: shared hit=3 read=3
+        ->  Index Scan using uq_bill_dup on bills  (cost=0.15..8.19 rows=1 width=32) (actual time=0.003..0.003 rows=0 loops=1)
+              Index Cond: ((lower(vendor) = 'spice garden'::text) AND (bill_number = 'INV-HIST-1001'::text) AND (bill_date = '2025-11-10'::date))
+              Filter: ((claim_id <> '-1'::smallint) AND ((amount)::double precision = '450'::double precision))
+              Buffers: shared hit=2
+        ->  Index Scan using idx_hist_dupcheck on claim_history  (cost=0.41..8.45 rows=1 width=32) (actual time=0.044..0.044 rows=1 loops=1)
+              Index Cond: ((lower(vendor) = 'spice garden'::text) AND (bill_number = 'INV-HIST-1001'::text) AND (claim_date = '2025-11-10'::date))
+              Filter: ((amount)::double precision = '450'::double precision)
+              Buffers: shared hit=1 read=3
+Planning:
+  Buffers: shared hit=51 read=3
+Planning Time: 0.343 ms
+Execution Time: 0.069 ms
