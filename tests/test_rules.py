@@ -4,9 +4,9 @@ from __future__ import annotations
 from datetime import date, time
 from decimal import Decimal
 
-from claimchecker.decide.engine import decide
-from claimchecker.policy.retriever import retrieve_rules
-from claimchecker.schemas import Category, ClaimForm, CrossClaimFacts, ExtractedBill, Verdict
+from ai.decision_engine import decide
+from ai.retriever import retrieve_rules
+from ai.schemas import Category, ClaimForm, CrossClaimFacts, ExtractedBill, Verdict
 
 BASE_FORM = ClaimForm(
     employee_id="E001",

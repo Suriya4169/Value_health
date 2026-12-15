@@ -1,7 +1,11 @@
 # Known Limitations
 
-1. **Synthetic data**: All bills, employees, GST numbers, and 50,000 history rows are synthetically generated (`SEED=42`); real-world vendor/receipt layouts vary more widely.
-2. **Image-only PDFs**: `extract_text_from_pdf` uses `pdfplumber`, which extracts embedded text from PDFs. Scanned image-only PDFs without OCR text are not supported without an external OCR/vision step.
-3. **Optional LLM fallback**: `src/claimchecker/extract/llm_extractor.py` is disabled when `LLM_API_KEY` is blank and runs in deterministic rules-only mode.
-4. **PostgreSQL runtime**: `PgRepo` and `db/migrations/001_indexes.sql` require a running PostgreSQL instance (`docker compose up -d db`). When `DATABASE_URL` is unset, the API and evaluation harness fall back to `InMemoryRepo` and `test_db_constraints.py` is skipped.
-5. **Cross-split evaluation**: Stratified splitting (`scripts/split_testset.py`) can separate a same-day meal pair across `dev` and `test_sealed` (observed once on `C058`).
+1. **Synthetic data**: All bills, employees, GST numbers, and 50,000 history rows are synthetically generated (`SEED=42`). Real-world vendor and receipt layouts vary more widely.
+2. **Image-only PDFs**: `extract_text_from_pdf` / `extract_text_from_pdf_bytes` use `pdfplumber`, which only reads embedded text. Scanned, image-only PDFs need an OCR or vision step, which we don't have.
+3. **Small local LLM**: `qwen2.5:3b` (4 GB GPU) misses things when asked for many fields at once. Restricted-item detection therefore runs as its own narrow call, and every LLM value is validated in code (grounded in the bill text, format-checked, arithmetic recomputed). The LLM never makes the decision. Explanations are generated text: they're stored in the audit log but aren't authoritative. The `decision`/`rule_id`/`reason` fields are.
+4. **OCR repair is narrow**: only `l/I/| → 1` and `O → 0` next to digits are undone when grounding LLM numbers. Other OCR confusions (e.g. `S → 5`, `B → 8`) leave the total unreadable, so the claim goes to `needs_more_info` (R09).
+5. **Ollama on the host**: the app container reaches Ollama via `host.docker.internal`, which needs `OLLAMA_HOST=0.0.0.0` on the host (docs/runbook.md). If Ollama is unreachable, the system degrades to regex extraction, full-text retrieval and no explanations, and keeps deciding claims.
+6. **Two processes in the app container**: `docker/start.sh` runs uvicorn in the background and Streamlit in the foreground. The container healthcheck watches the API, but nothing restarts uvicorn alone if it crashes. A production setup would split them into separate services.
+7. **PostgreSQL runtime**: `PgRepo` needs the db container. When `DATABASE_URL` is unset, the API and evaluation harness fall back to `InMemoryRepo`, and the DB tests (`test_db_constraints.py`, `test_db_functions.py`) are skipped.
+8. **Cross-split evaluation**: Stratified splitting (`data/split.py`) can separate a same-day meal pair across `dev` and `test_sealed` (observed once on `C058`).
+9. **Retrieval recall < 100%**: all 3 dev misses for scoped pgvector are duplicates (R06). Whether a bill is a duplicate depends on history, not on anything in its wording, so retrieval can't find the rule from the bill text. The rule is still shown, because the engine pins the decided rule first.

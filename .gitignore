@@ -9,3 +9,4 @@ data/generated/
 data/history.csv
 data/pg/
 *.log
+.local/

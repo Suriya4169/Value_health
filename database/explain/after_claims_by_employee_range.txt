@@ -1,0 +1,28 @@
+Limit  (cost=5.01..5.02 rows=1 width=86) (actual time=0.009..0.010 rows=0 loops=1)
+  Buffers: shared hit=1
+  ->  Sort  (cost=5.01..5.02 rows=1 width=86) (actual time=0.009..0.009 rows=0 loops=1)
+        Sort Key: c.submitted_on DESC, c.claim_id DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=1
+        ->  Hash Right Join  (cost=2.70..5.00 rows=1 width=86) (actual time=0.007..0.008 rows=0 loops=1)
+              Hash Cond: (b.claim_id = c.claim_id)
+              Buffers: shared hit=1
+              ->  Seq Scan on bills b  (cost=0.00..2.21 rows=21 width=27) (never executed)
+              ->  Hash  (cost=2.69..2.69 rows=1 width=67) (actual time=0.006..0.006 rows=0 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                    Buffers: shared hit=1
+                    ->  Hash Right Join  (cost=1.54..2.69 rows=1 width=67) (actual time=0.006..0.006 rows=0 loops=1)
+                          Hash Cond: (d.claim_id = c.claim_id)
+                          Buffers: shared hit=1
+                          ->  Seq Scan on decisions d  (cost=0.00..1.12 rows=12 width=57) (never executed)
+                          ->  Hash  (cost=1.52..1.52 rows=1 width=18) (actual time=0.005..0.005 rows=0 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                                Buffers: shared hit=1
+                                ->  Seq Scan on claims c  (cost=0.00..1.52 rows=1 width=18) (actual time=0.005..0.005 rows=0 loops=1)
+                                      Filter: ((submitted_on >= '2025-01-01'::date) AND (submitted_on <= '2025-12-31'::date) AND (employee_id = 'E001'::text))
+                                      Rows Removed by Filter: 30
+                                      Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=43
+Planning Time: 0.134 ms
+Execution Time: 0.024 ms

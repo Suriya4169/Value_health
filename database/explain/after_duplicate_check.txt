@@ -1,0 +1,16 @@
+Limit  (cost=0.00..5.50 rows=1 width=32) (actual time=0.035..0.035 rows=0 loops=1)
+  Buffers: shared hit=2 read=3
+  ->  Append  (cost=0.00..10.99 rows=2 width=32) (actual time=0.034..0.034 rows=0 loops=1)
+        Buffers: shared hit=2 read=3
+        ->  Seq Scan on bills b  (cost=0.00..2.53 rows=1 width=32) (actual time=0.004..0.004 rows=0 loops=1)
+              Filter: ((bill_number = 'INV-NEW-0001'::text) AND (bill_date = '2025-11-10'::date) AND (lower(vendor) = 'spice garden'::text) AND ((amount)::double precision = '450'::double precision))
+              Rows Removed by Filter: 21
+              Buffers: shared hit=2
+        ->  Index Scan using idx_hist_dupcheck on claim_history h  (cost=0.41..8.45 rows=1 width=32) (actual time=0.029..0.029 rows=0 loops=1)
+              Index Cond: ((lower(vendor) = 'spice garden'::text) AND (bill_number = 'INV-NEW-0001'::text) AND (claim_date = '2025-11-10'::date))
+              Filter: ((amount)::double precision = '450'::double precision)
+              Buffers: shared read=3
+Planning:
+  Buffers: shared hit=11
+Planning Time: 0.098 ms
+Execution Time: 0.043 ms

@@ -1,0 +1,29 @@
+Aggregate  (cost=1488.02..1488.03 rows=1 width=32) (actual time=3.130..3.132 rows=1 loops=1)
+  Buffers: shared hit=610
+  ->  Append  (cost=0.00..1488.01 rows=2 width=6) (actual time=0.005..3.126 rows=1 loops=1)
+        Buffers: shared hit=610
+        ->  Seq Scan on claim_history h  (cost=0.00..1483.11 rows=1 width=6) (actual time=0.004..3.113 rows=1 loops=1)
+              Filter: ((employee_id = 'E001'::text) AND (claim_date = '2025-11-10'::date) AND (category = 'meal'::text))
+              Rows Removed by Filter: 50005
+              Buffers: shared hit=608
+        ->  Nested Loop  (cost=2.33..4.89 rows=1 width=5) (actual time=0.011..0.012 rows=0 loops=1)
+              Join Filter: (c.claim_id = b.claim_id)
+              Buffers: shared hit=2
+              ->  Hash Right Join  (cost=2.33..3.50 rows=1 width=13) (actual time=0.010..0.011 rows=0 loops=1)
+                    Hash Cond: (d.claim_id = b.claim_id)
+                    Filter: (d.decision IS DISTINCT FROM 'reject'::text)
+                    Buffers: shared hit=2
+                    ->  Seq Scan on decisions d  (cost=0.00..1.12 rows=12 width=16) (never executed)
+                    ->  Hash  (cost=2.31..2.31 rows=1 width=13) (actual time=0.007..0.007 rows=0 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 8kB
+                          Buffers: shared hit=2
+                          ->  Seq Scan on bills b  (cost=0.00..2.31 rows=1 width=13) (actual time=0.007..0.007 rows=0 loops=1)
+                                Filter: ((bill_date = '2025-11-10'::date) AND (category = 'meal'::text))
+                                Rows Removed by Filter: 21
+                                Buffers: shared hit=2
+              ->  Seq Scan on claims c  (cost=0.00..1.38 rows=1 width=8) (never executed)
+                    Filter: (employee_id = 'E001'::text)
+Planning:
+  Buffers: shared hit=148
+Planning Time: 0.308 ms
+Execution Time: 3.152 ms

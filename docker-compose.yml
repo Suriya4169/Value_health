@@ -1,20 +1,46 @@
+# Two containers:
+#   db  - PostgreSQL 16 + pgvector (Member 2: database/). Owns the data: schema, 50k claim_history,
+#         claims/bills/decisions/audit, policy embeddings, and the claim-check functions the app calls.
+#   app - FastAPI backend/ (8000) + Streamlit frontend/ (8501) + the ai/ module. Extracts bills with the local LLM,
+#         sends each claim to db for the cross-claim checks, applies the policy engine, retrieves policy text,
+#         and stores the decision.
+# Ollama runs on the host (it needs the GPU); the app reaches it via host.docker.internal.
 services:
   db:
-    image: postgres:16
-    env_file: .env
+    image: pgvector/pgvector:0.8.0-pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports: ["5432:5432"]
     volumes:
-      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/functions.sql:/docker-entrypoint-initdb.d/02_functions.sql:ro
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       retries: 10
-  # STRETCH (M3): uncomment once Dockerfile works
-  # api:
-  #   build: .
-  #   env_file: .env
-  #   depends_on: { db: { condition: service_healthy } }
-  #   ports: ["8000:8000"]
+
+  app:
+    build:
+      context: .
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      OLLAMA_URL: ${OLLAMA_URL_DOCKER:-http://host.docker.internal:11434}
+      API_URL: http://localhost:8000
+      # claimchecker.sh exports these as regex/false when the LLM is unreachable; otherwise .env decides
+      EXTRACTOR_MODE: ${EXTRACTOR_MODE:-hybrid}
+      LLM_EXPLAIN: ${LLM_EXPLAIN:-true}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["8000:8000", "8501:8501"]
+
 volumes:
   pgdata:

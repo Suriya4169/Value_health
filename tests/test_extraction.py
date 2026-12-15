@@ -4,8 +4,8 @@ from __future__ import annotations
 from datetime import date, time
 from decimal import Decimal
 
-from claimchecker.extract.extractor import extract_bill
-from claimchecker.schemas import Category
+from ai.extractor import extract_bill
+from ai.schemas import Category
 
 
 def test_clean_meal_bill():

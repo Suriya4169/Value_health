@@ -1,16 +1,26 @@
-# Replace with real GitHub handles. Owner must review PRs touching their area.
-/db/                          @MEMBER1
-/scripts/generate_history.py  @MEMBER1
-/src/claimchecker/db/         @MEMBER1
-/data/                        @MEMBER2
-/scripts/generate_claims.py   @MEMBER2
-/scripts/split_testset.py     @MEMBER2
-/src/claimchecker/extract/    @MEMBER2
-/src/claimchecker/eval/       @MEMBER2
-/policy/                      @MEMBER3
-/src/claimchecker/policy/     @MEMBER3
-/src/claimchecker/decide/     @MEMBER3
-/src/claimchecker/api/        @MEMBER3
-/Dockerfile                   @MEMBER3
-/.github/                     @MEMBER3
-/src/claimchecker/schemas.py  @MEMBER1 @MEMBER2 @MEMBER3
+# Replace with real GitHub handles. Owner must review PRs touching their area (docs/TEAM_SPLIT.md).
+# Member 1 - AI/ML
+/ai/                              @MEMBER1
+/policy/                          @MEMBER1
+/tests/test_rules.py              @MEMBER1
+/tests/test_extraction.py         @MEMBER1
+/tests/test_llm_extractor.py      @MEMBER1
+/tests/test_policy_rag.py         @MEMBER1
+# Member 2 - Data & database
+/database/                        @MEMBER2
+/data/                            @MEMBER2
+/DATA.md                          @MEMBER2
+/tests/test_db_constraints.py     @MEMBER2
+/tests/test_db_functions.py       @MEMBER2
+/tests/test_sealed_integrity.py   @MEMBER2
+# Member 3 - Full-stack & evaluation
+/backend/                         @MEMBER3
+/frontend/                        @MEMBER3
+/evaluation/                      @MEMBER3
+/tests/test_api.py                @MEMBER3
+/Dockerfile                       @MEMBER3
+/docker-compose.yml               @MEMBER3
+/docker/                          @MEMBER3
+/.github/                         @MEMBER3
+# Shared contract
+/ai/schemas.py                    @MEMBER1 @MEMBER2 @MEMBER3

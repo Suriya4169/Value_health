@@ -1,0 +1,16 @@
+Limit  (cost=0.00..930.35 rows=1 width=32) (actual time=2.554..2.554 rows=0 loops=1)
+  Buffers: shared hit=610
+  ->  Append  (cost=0.00..1860.70 rows=2 width=32) (actual time=2.553..2.553 rows=0 loops=1)
+        Buffers: shared hit=610
+        ->  Seq Scan on bills b  (cost=0.00..2.53 rows=1 width=32) (actual time=0.005..0.005 rows=0 loops=1)
+              Filter: ((bill_number = 'INV-NEW-0001'::text) AND (bill_date = '2025-11-10'::date) AND (lower(vendor) = 'spice garden'::text) AND ((amount)::double precision = '450'::double precision))
+              Rows Removed by Filter: 21
+              Buffers: shared hit=2
+        ->  Seq Scan on claim_history h  (cost=0.00..1858.16 rows=1 width=32) (actual time=2.547..2.547 rows=0 loops=1)
+              Filter: ((bill_number = 'INV-NEW-0001'::text) AND (claim_date = '2025-11-10'::date) AND (lower(vendor) = 'spice garden'::text) AND ((amount)::double precision = '450'::double precision))
+              Rows Removed by Filter: 50006
+              Buffers: shared hit=608
+Planning:
+  Buffers: shared hit=21
+Planning Time: 0.108 ms
+Execution Time: 2.563 ms

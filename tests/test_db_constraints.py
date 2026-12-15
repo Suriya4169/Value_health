@@ -8,8 +8,8 @@ from decimal import Decimal
 import psycopg
 import pytest
 
-from claimchecker.db.repo import InMemoryRepo, PgRepo
-from claimchecker.schemas import Category, ClaimForm, DecisionResult, ExtractedBill, Verdict
+from database.queries import InMemoryRepo, PgRepo
+from ai.schemas import Category, ClaimForm, DecisionResult, ExtractedBill, Verdict
 
 _FORM = ClaimForm(
     employee_id="E901",
